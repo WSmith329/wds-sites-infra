@@ -27,3 +27,9 @@ variable "aws_region" {
   type    = string
   default = "eu-west-2"
 }
+
+variable "enable_ses" {
+  type        = bool
+  description = "Create the SES domain identity, DKIM and MAIL FROM for root_domain. SES identities are per account, so enable it in only one environment per domain."
+  default     = true
+}

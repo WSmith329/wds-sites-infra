@@ -5,4 +5,7 @@ module "hamlet_site" {
   environment = var.environment
 
   root_domain = var.root_domain
+
+  # Hamlet sends no email
+  enable_ses = false
 }
