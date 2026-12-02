@@ -15,6 +15,7 @@ on:
         options:
           - example-client
           - clfitness
+          - hamlet
 
 jobs:
   echo-inputs:

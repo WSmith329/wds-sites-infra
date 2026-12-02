@@ -1,3 +1,3 @@
 locals {
-  site_name = "example-client"
+  site_name = "hamlet"
 }

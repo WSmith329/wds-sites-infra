@@ -1,3 +1,3 @@
 environment = "prod"
 
-root_domain = "wds-example-client.com"
+root_domain = "hamlet-app.online"

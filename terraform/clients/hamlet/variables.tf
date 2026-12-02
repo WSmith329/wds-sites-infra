@@ -5,3 +5,8 @@ variable "environment" {
 variable "root_domain" {
   type = string
 }
+
+
+variable "github_workspace" {
+  type = string
+}

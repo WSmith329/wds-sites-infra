@@ -1,4 +1,4 @@
-module "example_client_site" {
+module "hamlet_site" {
   source = "../../modules/site"
 
   site_name   = local.site_name
