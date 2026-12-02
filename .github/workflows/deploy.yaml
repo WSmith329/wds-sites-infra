@@ -15,6 +15,7 @@ on:
         options:
           - example-client
           - clfitness
+          - hamlet
 
 jobs:
   echo-inputs:
@@ -86,6 +87,11 @@ jobs:
         run: |
           RESOURCES_BUCKET=${{ github.event.inputs.environment }}-wds-resources
           CLIENT_DIR=${{ github.event.inputs.client }}
+
+          if [ ! -d "resources/$CLIENT_DIR" ]; then
+            echo "No resources/$CLIENT_DIR directory, skipping"
+            exit 0
+          fi
 
           echo "Uploading to s3://$RESOURCES_BUCKET/$CLIENT_DIR/"
 
