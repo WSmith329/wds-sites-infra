@@ -21,3 +21,8 @@ output "site_url" {
 output "acm_certificate_arn" {
   value = aws_acm_certificate.site.arn
 }
+
+output "route53_zone_id" {
+  description = "ID of the site's public Route 53 hosted zone"
+  value       = data.aws_route53_zone.site.zone_id
+}
