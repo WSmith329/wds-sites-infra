@@ -16,6 +16,7 @@ on:
           - example-client
           - clfitness
           - hamlet
+          - williamdafyddsmith
 
 jobs:
   echo-inputs:
