@@ -15,8 +15,11 @@ MAX_FIELD_LENGTH = 5000
 MAX_SUBJECT_NAME_LENGTH = 100
 MAX_EMAIL_LENGTH = 254
 
-# One plain address only: no spaces, commas or angle brackets
-EMAIL_PATTERN = re.compile(r"[^\s@,;<>\"]+@[^\s@,;<>\"]+\.[^\s@,;<>\"]+")
+# One plain ASCII address. Strict, because SES rejects the whole email if Reply-To is malformed
+EMAIL_PATTERN = re.compile(
+    r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
+    r"@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]([A-Za-z0-9-]*[A-Za-z0-9])"
+)
 
 
 def _response(status_code: int, message: str) -> dict:
@@ -51,10 +54,12 @@ def _get_email_html(template_key: str, substitutions: dict) -> str:
     return Template(template_content).safe_substitute(escaped)
 
 
-def _send_email(to_email: str, subject: str, body_html: str) -> None:
+def _send_email(to_email: str, subject: str, body_html: str, reply_to: str | None = None) -> None:
     from_email = os.environ["FROM_EMAIL"]
     if from_display_name := os.environ.get("FROM_DISPLAY_NAME"):
         from_email = f"{from_display_name} <{from_email}>"
+
+    optional = {"ReplyToAddresses": [reply_to]} if reply_to else {}
 
     ses.send_email(
         Source=from_email,
@@ -70,7 +75,8 @@ def _send_email(to_email: str, subject: str, body_html: str) -> None:
                     "Data": body_html
                 }
             }
-        }
+        },
+        **optional
     )
 
 
@@ -104,10 +110,14 @@ def lambda_handler(event, context):
     if not all(isinstance(value, str) and value.strip() for value in [name, email]):
         return _response(400, "Missing required fields")
 
+    email = email.strip()
+    # A mistyped address must not stop the enquiry reaching the owner
+    reply_to = email if _is_valid_email(email) else None
+
     subject_name = " ".join(name.split())[:MAX_SUBJECT_NAME_LENGTH]
     enquiry_form_html = _get_email_html(os.environ["ENQUIRY_FORM_TEMPLATE_KEY"], body)
 
-    _send_email(os.environ["OWNER_EMAIL"], f"New enquiry from {subject_name}", enquiry_form_html)
-    _send_receipt(email.strip())
+    _send_email(os.environ["OWNER_EMAIL"], f"New enquiry from {subject_name}", enquiry_form_html, reply_to)
+    _send_receipt(email)
 
     return _response(200, "Enquiry received")

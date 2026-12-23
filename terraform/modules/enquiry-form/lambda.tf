@@ -10,6 +10,10 @@ resource "aws_lambda_function" "enquiry" {
   runtime = "python3.13"
   role    = aws_iam_role.lambda.arn
 
+  # Leaves room for a cold start, and stays under the 15 seconds the forms wait
+  timeout     = 10
+  memory_size = 256
+
   environment {
     variables = merge(
       {
