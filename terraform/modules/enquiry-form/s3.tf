@@ -11,10 +11,10 @@ resource "aws_iam_role_policy" "s3" {
         "s3:GetObject",
       ]
 
-      Resource = [
-        "${data.aws_s3_bucket.resources_bucket.arn}/${var.site_dir}/emails/enquiry_form.html",
-        "${data.aws_s3_bucket.resources_bucket.arn}/${var.site_dir}/emails/enquiry_receipt.html",
-      ]
+      Resource = concat(
+        ["${data.aws_s3_bucket.resources_bucket.arn}/${var.site_dir}/emails/enquiry_form.html"],
+        var.send_receipt ? ["${data.aws_s3_bucket.resources_bucket.arn}/${var.site_dir}/emails/enquiry_receipt.html"] : []
+      )
     }]
   })
 }
