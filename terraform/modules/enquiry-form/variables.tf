@@ -32,6 +32,12 @@ variable "from_display_name" {
   default = null
 }
 
+variable "send_receipt" {
+  type        = bool
+  description = "Email a receipt to the address entered in the form. Anyone can enter any address, so keep this off unless the client needs it."
+  default     = false
+}
+
 variable "build_dir" {
   type = string
 }

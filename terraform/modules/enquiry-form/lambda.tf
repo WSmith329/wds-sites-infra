@@ -10,6 +10,10 @@ resource "aws_lambda_function" "enquiry" {
   runtime = "python3.13"
   role    = aws_iam_role.lambda.arn
 
+  # Leaves room for a cold start, and stays under the 15 seconds the forms wait
+  timeout     = 10
+  memory_size = 256
+
   environment {
     variables = merge(
       {
@@ -17,8 +21,8 @@ resource "aws_lambda_function" "enquiry" {
         FROM_EMAIL                = var.from_email
         RESOURCES_BUCKET          = data.aws_s3_bucket.resources_bucket.bucket
         ENQUIRY_FORM_TEMPLATE_KEY = "${var.site_dir}/emails/enquiry_form.html"
-        ENQUIRY_RECEIPT_TEMPLATE_KEY = "${var.site_dir}/emails/enquiry_receipt.html"
       },
+      var.send_receipt ? { ENQUIRY_RECEIPT_TEMPLATE_KEY = "${var.site_dir}/emails/enquiry_receipt.html" } : {},
       var.from_display_name != null ? { FROM_DISPLAY_NAME = var.from_display_name } : {}
     )
   }

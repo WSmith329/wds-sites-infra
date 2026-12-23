@@ -14,5 +14,7 @@ module "enquiry_form" {
   from_email  = "no-reply@chloeleannefitness.com"
   from_display_name = "Chloe Leanne"
 
+  send_receipt = false
+
   build_dir = local.build_dir
 }
