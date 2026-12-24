@@ -5,4 +5,6 @@ module "williamdafyddsmith" {
   environment = var.environment
 
   root_domain = var.root_domain
+
+  enable_ses = var.enable_ses
 }
