@@ -28,6 +28,12 @@
             color: #ffffff;
             font-size: 18px;
             font-weight: bold;
+            text-align: center;
+        }
+
+        .header img {
+            display: block;
+            margin: 0 auto;
         }
 
         .content {
@@ -76,7 +82,10 @@
 
 <body>
     <div class="container">
-        <div class="header">WDS</div>
+        <!-- The WDS site hosts the logo, because Gmail blocks images embedded in the email -->
+        <div class="header">
+            <img src="https://williamdafyddsmith.co.uk/email-logo.png" alt="WDS" width="56" height="56">
+        </div>
 
         <div class="content">
             <h1>New enquiry from ${name}</h1>
