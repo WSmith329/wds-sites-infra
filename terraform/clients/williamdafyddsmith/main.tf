@@ -7,4 +7,9 @@ module "williamdafyddsmith" {
   root_domain = var.root_domain
 
   enable_ses = var.enable_ses
+
+  enable_mail_from_records = true
+
+  # Only monitors for now. Move to quarantine once a real enquiry email passes DMARC
+  dmarc_policy = "none"
 }
