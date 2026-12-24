@@ -10,6 +10,5 @@ module "williamdafyddsmith" {
 
   enable_mail_from_records = true
 
-  # Only monitors for now. Move to quarantine once a real enquiry email passes DMARC
-  dmarc_policy = "none"
+  dmarc_policy = "quarantine"
 }
