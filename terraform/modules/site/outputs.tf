@@ -21,3 +21,8 @@ output "site_url" {
 output "acm_certificate_arn" {
   value = aws_acm_certificate.site.arn
 }
+
+output "dev_password_parameter" {
+  description = "Parameter Store name of the dev site's password"
+  value       = one(aws_ssm_parameter.site_password[*].name)
+}

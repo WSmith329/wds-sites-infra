@@ -50,3 +50,9 @@ variable "dmarc_policy" {
     error_message = "dmarc_policy must be none, quarantine or reject."
   }
 }
+
+variable "dev_password_version" {
+  type        = number
+  description = "Raise by 1 and redeploy to give the dev site a new password. This also logs everyone out."
+  default     = 1
+}
