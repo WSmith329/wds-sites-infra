@@ -7,4 +7,8 @@ module "williamdafyddsmith" {
   root_domain = var.root_domain
 
   enable_ses = var.enable_ses
+
+  enable_mail_from_records = true
+
+  dmarc_policy = "quarantine"
 }

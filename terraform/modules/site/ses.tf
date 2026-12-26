@@ -42,6 +42,46 @@ resource "aws_ses_domain_mail_from" "main" {
 
   domain           = aws_ses_domain_identity.main[0].domain
   mail_from_domain = "mail.${var.root_domain}"
+
+  # SES looks for these records, so create them first
+  depends_on = [
+    aws_route53_record.ses_mail_from_mx,
+    aws_route53_record.ses_mail_from_spf
+  ]
+}
+
+# Sends bounces back to SES. This isn't an inbox
+resource "aws_route53_record" "ses_mail_from_mx" {
+  count = local.create_mail_from_records ? 1 : 0
+
+  zone_id = data.aws_route53_zone.site.zone_id
+  name    = "mail.${var.root_domain}"
+  type    = "MX"
+  ttl     = 600
+
+  records = ["10 feedback-smtp.${var.aws_region}.amazonses.com"]
+}
+
+resource "aws_route53_record" "ses_mail_from_spf" {
+  count = local.create_mail_from_records ? 1 : 0
+
+  zone_id = data.aws_route53_zone.site.zone_id
+  name    = "mail.${var.root_domain}"
+  type    = "TXT"
+  ttl     = 600
+
+  records = ["v=spf1 include:amazonses.com ~all"]
+}
+
+resource "aws_route53_record" "dmarc" {
+  count = var.enable_ses && var.dmarc_policy != null ? 1 : 0
+
+  zone_id = data.aws_route53_zone.site.zone_id
+  name    = "_dmarc.${var.root_domain}"
+  type    = "TXT"
+  ttl     = 600
+
+  records = ["v=DMARC1; p=${var.dmarc_policy};"]
 }
 
 # Keep existing clients' state when SES became optional

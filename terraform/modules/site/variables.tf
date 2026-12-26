@@ -33,3 +33,20 @@ variable "enable_ses" {
   description = "Create the SES domain identity, DKIM and MAIL FROM for root_domain. SES identities are per account, so enable it in only one environment per domain."
   default     = true
 }
+
+variable "enable_mail_from_records" {
+  type        = bool
+  description = "Create the MX and SPF records that SES needs to use mail.<root_domain> as the return address. Only applies where enable_ses is true."
+  default     = false
+}
+
+variable "dmarc_policy" {
+  type        = string
+  description = "What other providers should do with email that fails DMARC for root_domain: none, quarantine or reject. Leave as null for no DMARC record. Only applies where enable_ses is true."
+  default     = null
+
+  validation {
+    condition     = var.dmarc_policy == null ? true : contains(["none", "quarantine", "reject"], var.dmarc_policy)
+    error_message = "dmarc_policy must be none, quarantine or reject."
+  }
+}
