@@ -49,7 +49,10 @@ resource "aws_cloudfront_function" "spa_rewrite" {
   runtime = "cloudfront-js-2.0"
   publish = true
 
-  code = <<-EOT
+  key_value_store_associations = local.is_locked ? [data.aws_ssm_parameter.password_store_arn[0].insecure_value] : null
+
+  # Dev sites check for a login first
+  code = local.is_locked ? templatefile("${path.module}/functions/dev_lock.js", { site_name = var.site_name }) : <<-EOT
     function handler(event) {
       var request = event.request;
       var lastSegment = request.uri.split('/').pop();
@@ -59,6 +62,9 @@ resource "aws_cloudfront_function" "spa_rewrite" {
       return request;
     }
   EOT
+
+  # A locked site can't be opened until its password is in the store
+  depends_on = [aws_cloudfrontkeyvaluestore_key.site_password]
 }
 
 resource "aws_cloudfront_distribution" "site" {
@@ -75,6 +81,16 @@ resource "aws_cloudfront_distribution" "site" {
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
+  dynamic "origin" {
+    for_each = data.aws_s3_bucket.resources
+
+    content {
+      domain_name              = origin.value.bucket_regional_domain_name
+      origin_id                = "lock-page"
+      origin_access_control_id = aws_cloudfront_origin_access_control.site.id
+    }
+  }
+
   default_cache_behavior {
     target_origin_id       = "s3-${local.bucket_name}"
     viewer_protocol_policy = "redirect-to-https"
@@ -83,6 +99,8 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods  = ["GET", "HEAD"]
 
     compress = true
+
+    response_headers_policy_id = one(aws_cloudfront_response_headers_policy.noindex[*].id)
 
     forwarded_values {
       query_string = false
@@ -95,6 +113,41 @@ resource "aws_cloudfront_distribution" "site" {
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.spa_rewrite.arn
+    }
+  }
+
+  dynamic "ordered_cache_behavior" {
+    for_each = local.is_locked ? [1] : []
+
+    content {
+      path_pattern           = "/__lock/*"
+      target_origin_id       = "lock-page"
+      viewer_protocol_policy = "redirect-to-https"
+
+      allowed_methods = ["GET", "HEAD"]
+      cached_methods  = ["GET", "HEAD"]
+
+      compress = true
+
+      # Not cached, so a new lock page shows straight away
+      min_ttl     = 0
+      default_ttl = 0
+      max_ttl     = 0
+
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.noindex[0].id
+
+      forwarded_values {
+        query_string = false
+
+        cookies {
+          forward = "none"
+        }
+      }
+
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.spa_rewrite.arn
+      }
     }
   }
 

@@ -59,6 +59,27 @@ On GitHub, navigate to Actions -> Deploy a Client Site -> Run workflow. Fill in 
  3. Client folder - The client stack to be deployed
 
 
+## Dev site passwords
+Every dev site sits behind a lock page. Prod sites have no password.
+
+### First-time setup
+Run **Deploy a Client Site** once with the environment `dev` and the client folder `dev-lock-page`. It creates the password store that the dev sites share, and uploads the page. A dev site can't be deployed until this has been done.
+
+The role in `AWS_ROLE_ARN` needs access to CloudFront functions, key value stores and response headers policies, plus `cloudfront-keyvaluestore:*` and Parameter Store.
+
+### Find a site's password
+On the AWS Console (eu-west-2), navigate to Systems Manager -> Parameter Store and open `/dev/wds-sites/<SITE_NAME>/password`. Each site gets its own password the first time it is deployed. A login lasts 7 days.
+
+### Change a site's password
+Raise `dev_password_version` by 1 in the site module in the client's `main.tf`, then deploy the client to dev. This also logs everyone out.
+```hcl
+dev_password_version = 2
+```
+
+### Change the lock page
+Edit `resources/dev-lock-page/index.html`, then deploy `dev-lock-page` to dev again. Every dev site shows the new page.
+
+
 ## License
 
 [MIT](https://choosealicense.com/licenses/mit/)
